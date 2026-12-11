@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Month Calendar</title>
+<style>
+:root {
+  --bg: #efe6dc; --fg: #3b2d25; --muted: #9a8576; --accent: #6f4e37; --accent-fg: #f7efe6; --hover: #e4d7c9;
+  --font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #2a221d; --fg: #eadfd3; --muted: #8f7d6e; --accent: #d1ab8a; --accent-fg: #2a221d; --hover: #3a2f28; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html { margin: 0; padding: 0; width: 100%; min-height: 100%; background: var(--bg); }
+body { margin: 0; width: 100%; min-height: 100vh; background: var(--bg); color: var(--fg); font-family: var(--font-body); padding: 14px 16px; }
+.cal { width: 100%; max-width: 360px; margin: 0 auto; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.title { font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+.title span { color: var(--muted); font-weight: 400; }
+.nav { display: flex; gap: 2px; }
+button { font: inherit; font-size: 16px; line-height: 1; color: var(--fg); background: transparent; border: 0; border-radius: 6px; height: 28px; width: 28px; cursor: pointer; }
+button:hover { background: var(--hover); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.dow { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 4px 0; }
+.day { aspect-ratio: 1; display: grid; place-items: center; font-family: var(--font-num); font-size: 12px; font-variant-numeric: tabular-nums; border-radius: 50%; }
+.day.out { color: var(--muted); opacity: .4; }
+.day.we { color: var(--muted); }
+.day.today { background: var(--accent); color: var(--accent-fg); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="cal">
+  <div class="head">
+    <div class="title" id="title"></div>
+    <div class="nav">
+      <button id="prev" aria-label="Previous month">&#8249;</button>
+      <button id="next" aria-label="Next month">&#8250;</button>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW = ["M","T","W","T","F","S","S"];
+const now = new Date();
+let y = now.getFullYear(), m = now.getMonth();
+function render() {
+  document.getElementById("title").innerHTML = MONTHS[m] + " <span>" + y + "</span>";
+  const g = document.getElementById("grid");
+  g.innerHTML = DOW.map(function (d) { return '<div class="dow">' + d + '</div>'; }).join("");
+  const first = (new Date(y, m, 1).getDay() + 6) % 7;
+  const start = new Date(y, m, 1 - first);
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    if (i >= 35 && d.getMonth() !== m) break;
+    const cls = ["day"];
+    if (d.getMonth() !== m) cls.push("out");
+    if (d.getDay() === 0 || d.getDay() === 6) cls.push("we");
+    if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) cls.push("today");
+    g.insertAdjacentHTML("beforeend", '<div class="' + cls.join(" ") + '">' + d.getDate() + '</div>');
+  }
+}
+document.getElementById("prev").onclick = function () { m--; if (m < 0) { m = 11; y--; } render(); };
+document.getElementById("next").onclick = function () { m++; if (m > 11) { m = 0; y++; } render(); };
+render();
+</script>
+</body>
+</html>
